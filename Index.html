@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Insight Hub — Feedback & Prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0A1628;
+    --navy-mid: #122040;
+    --navy-light: #1C3260;
+    --gold: #F5C518;
+    --gold-light: #FFD84D;
+    --gold-pale: #FFF5C0;
+    --white: #FFFFFF;
+    --gray: #8A9BC0;
+    --success: #2ECC71;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 85% 10%, rgba(245,197,24,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 10% 80%, rgba(28,50,96,0.8) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* GRID OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,24,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,24,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+    color: var(--white);
+  }
+
+  .logo-text span { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    padding: 48px 0 36px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(245,197,24,0.12);
+    border: 1px solid rgba(245,197,24,0.3);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    color: var(--gray);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* BREADCRUMBS */
+  .breadcrumb-wrapper {
+    margin: 36px 0;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .bc-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .bc-step:not(.active):not(.completed) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .bc-step.completed {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .bc-step.active {
+    background: var(--gold);
+    opacity: 1;
+  }
+
+  .bc-step.active .bc-num,
+  .bc-step.active .bc-label {
+    color: var(--navy);
+  }
+
+  .bc-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .bc-step.active .bc-num {
+    background: var(--navy);
+    color: var(--gold);
+  }
+
+  .bc-step.completed .bc-num {
+    background: var(--success);
+    color: white;
+  }
+
+  .bc-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    white-space: nowrap;
+  }
+
+  .bc-divider {
+    width: 24px;
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* PANELS */
+  .panels-wrapper {
+    position: relative;
+    min-height: 500px;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeSlideIn 0.4s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARD */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 36px;
+    backdrop-filter: blur(12px);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+  }
+
+  .card-header p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  /* FORM FIELDS */
+  .field-group {
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  input[type="text"], input[type="email"], textarea, select {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+    background: rgba(245,197,24,0.05);
+  }
+
+  textarea { resize: vertical; min-height: 120px; }
+
+  select option { background: var(--navy-mid); }
+
+  /* RATING STARS */
+  .star-rating {
+    display: flex;
+    gap: 8px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  .star-rating input { display: none; }
+
+  .star-rating label {
+    font-size: 2rem;
+    cursor: pointer;
+    color: rgba(255,255,255,0.15);
+    transition: color 0.15s;
+    letter-spacing: 0;
+    text-transform: none;
+    margin-bottom: 0;
+  }
+
+  .star-rating label:hover,
+  .star-rating label:hover ~ label,
+  .star-rating input:checked ~ label {
+    color: var(--gold);
+  }
+
+  /* TAGS */
+  .tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tag-opt {
+    display: none;
+  }
+
+  .tag-label {
+    display: inline-block;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--gray);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 0;
+  }
+
+  .tag-opt:checked + .tag-label {
+    border-color: var(--gold);
+    background: rgba(245,197,24,0.15);
+    color: var(--gold);
+  }
+
+  .tag-label:hover {
+    border-color: rgba(245,197,24,0.4);
+    color: var(--white);
+  }
+
+  /* PROMPT CATEGORY ICONS */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .cat-radio { display: none; }
+
+  .cat-card {
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .cat-card:hover { border-color: rgba(245,197,24,0.4); background: rgba(245,197,24,0.04); }
+
+  .cat-radio:checked + .cat-card {
+    border-color: var(--gold);
+    background: rgba(245,197,24,0.1);
+  }
+
+  .cat-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .cat-card .name { font-size: 0.8rem; font-weight: 600; color: var(--white); }
+
+  /* CHAR COUNTER */
+  .field-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--gray);
+  }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 36px;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+    flex: 1;
+    max-width: 200px;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245,197,24,0.3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray);
+    border: 1.5px solid rgba(255,255,255,0.12);
+  }
+
+  .btn-ghost:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+
+  .btn-large {
+    padding: 18px 48px;
+    font-size: 1rem;
+    max-width: 280px;
+  }
+
+  /* SUCCESS */
+  .success-panel {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(46,204,113,0.15);
+    border: 2px solid var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 28px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  .success-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 14px;
+  }
+
+  .success-panel p { color: var(--gray); line-height: 1.7; max-width: 420px; margin: 0 auto 32px; }
+
+  .summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .chip {
+    background: rgba(245,197,24,0.1);
+    border: 1px solid rgba(245,197,24,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    padding: 14px 36px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  /* TOOLTIP */
+  .field-hint {
+    font-size: 0.78rem;
+    color: rgba(138,155,192,0.7);
+    margin-top: 6px;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    margin: 28px 0;
+  }
+
+  /* REQUIRED MARK */
+  .req { color: var(--gold); margin-left: 2px; }
+
+  /* Error states */
+  .error-msg { color: #FF6B6B; font-size: 0.78rem; margin-top: 6px; display: none; }
+  input.error, textarea.error, select.error { border-color: #FF6B6B !important; }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <div class="logo-text">AI <span>Insight</span> Hub</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-badge">Community Intelligence</div>
+    <h1>Share Your <em>AI Experience</em> &amp; Best Prompts</h1>
+    <p>Help shape the future of AI by sharing your real-world impact stories and the prompts that work brilliantly for you.</p>
+  </div>
+
+  <!-- BREADCRUMBS -->
+  <div class="breadcrumb-wrapper">
+    <div class="breadcrumbs">
+      <div class="bc-step active" data-step="1" onclick="goToStep(1)">
+        <div class="bc-num">1</div>
+        <span class="bc-label">About You</span>
+      </div>
+      <div class="bc-divider"></div>
+      <div class="bc-step" data-step="2" onclick="goToStep(2)">
+        <div class="bc-num">2</div>
+        <span class="bc-label">AI Impact</span>
+      </div>
+      <div class="bc-divider"></div>
+      <div class="bc-step" data-step="3" onclick="goToStep(3)">
+        <div class="bc-num">3</div>
+        <span class="bc-label">Prompt Ideas</span>
+      </div>
+      <div class="bc-divider"></div>
+      <div class="bc-step" data-step="4" onclick="goToStep(4)">
+        <div class="bc-num">4</div>
+        <span class="bc-label">Review</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- PANELS -->
+  <div class="panels-wrapper">
+
+    <!-- STEP 1: ABOUT YOU -->
+    <div class="panel active" id="panel-1">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">👤</div>
+          <div>
+            <h2>About You</h2>
+            <p>A little context helps us understand your perspective and tailor how we present findings.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label for="name">Your Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="e.g. Alex Johnson"/>
+            <div class="error-msg" id="err-name">Please enter your name.</div>
+          </div>
+          <div class="field-group">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="you@example.com"/>
+            <div class="error-msg" id="err-email">Please enter a valid email.</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label for="role">Your Role <span class="req">*</span></label>
+            <select id="role">
+              <option value="" disabled selected>Select your role…</option>
+              <option>Engineer / Developer</option>
+              <option>Product / Design</option>
+              <option>Marketing / Content</option>
+              <option>Operations / Admin</option>
+              <option>Education / Research</option>
+              <option>Executive / Leadership</option>
+              <option>Student</option>
+              <option>Other</option>
+            </select>
+            <div class="error-msg" id="err-role">Please select your role.</div>
+          </div>
+          <div class="field-group">
+            <label for="experience">AI Experience Level</label>
+            <select id="experience">
+              <option value="" disabled selected>Select level…</option>
+              <option>Just getting started</option>
+              <option>Occasional user</option>
+              <option>Regular user</option>
+              <option>Power user / Daily</option>
+              <option>Building AI products</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Which AI tools do you use? <span class="req">*</span></label>
+          <div class="tag-group" id="tools-group">
+            <input type="checkbox" class="tag-opt tool-check" id="t1" value="Claude"><label class="tag-label" for="t1">Claude</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t2" value="ChatGPT"><label class="tag-label" for="t2">ChatGPT</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t3" value="Gemini"><label class="tag-label" for="t3">Gemini</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t4" value="Copilot"><label class="tag-label" for="t4">Copilot</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t5" value="Perplexity"><label class="tag-label" for="t5">Perplexity</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t6" value="Midjourney"><label class="tag-label" for="t6">Midjourney</label>
+            <input type="checkbox" class="tag-opt tool-check" id="t7" value="Other"><label class="tag-label" for="t7">Other</label>
+          </div>
+          <div class="error-msg" id="err-tools">Please select at least one tool.</div>
+        </div>
+
+        <div class="btn-row">
+          <span></span>
+          <button class="btn btn-primary" onclick="nextStep(1)">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: AI IMPACT -->
+    <div class="panel" id="panel-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">⚡</div>
+          <div>
+            <h2>AI Impact Feedback</h2>
+            <p>Tell us how AI has affected your work and life — the good, the bad, and the surprising.</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Overall AI Impact Rating <span class="req">*</span></label>
+          <div class="star-rating" id="star-rating">
+            <input type="radio" name="rating" id="s5" value="5"><label for="s5">★</label>
+            <input type="radio" name="rating" id="s4" value="4"><label for="s4">★</label>
+            <input type="radio" name="rating" id="s3" value="3"><label for="s3">★</label>
+            <input type="radio" name="rating" id="s2" value="2"><label for="s2">★</label>
+            <input type="radio" name="rating" id="s1" value="1"><label for="s1">★</label>
+          </div>
+          <div class="error-msg" id="err-rating">Please rate your experience.</div>
+        </div>
+
+        <hr class="section-divider"/>
+
+        <div class="field-group">
+          <label for="impact-area">Primary Impact Area <span class="req">*</span></label>
+          <select id="impact-area">
+            <option value="" disabled selected>Where has AI made the biggest difference?</option>
+            <option>Productivity &amp; Time Saving</option>
+            <option>Creative Work</option>
+            <option>Learning &amp; Research</option>
+            <option>Communication &amp; Writing</option>
+            <option>Code &amp; Technical Work</option>
+            <option>Decision Making</option>
+            <option>Customer Service</option>
+            <option>Other</option>
+          </select>
+          <div class="error-msg" id="err-impact-area">Please select an area.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="impact-story">Your Impact Story <span class="req">*</span></label>
+          <textarea id="impact-story" maxlength="800" placeholder="Describe a specific moment or project where AI made a meaningful difference. What happened? What was the outcome?"></textarea>
+          <div class="field-meta"><span class="char-count" id="story-count">0 / 800</span></div>
+          <div class="error-msg" id="err-story">Please share your story (at least 30 characters).</div>
+        </div>
+
+        <div class="field-group">
+          <label>Sentiment Tags</label>
+          <div class="tag-group">
+            <input type="checkbox" class="tag-opt" id="sent1" value="Time-saver"><label class="tag-label" for="sent1">⏱ Time-saver</label>
+            <input type="checkbox" class="tag-opt" id="sent2" value="Game-changer"><label class="tag-label" for="sent2">🚀 Game-changer</label>
+            <input type="checkbox" class="tag-opt" id="sent3" value="Surprising"><label class="tag-label" for="sent3">😲 Surprising</label>
+            <input type="checkbox" class="tag-opt" id="sent4" value="Needs work"><label class="tag-label" for="sent4">🔧 Needs work</label>
+            <input type="checkbox" class="tag-opt" id="sent5" value="Concern"><label class="tag-label" for="sent5">⚠️ Concern</label>
+            <input type="checkbox" class="tag-opt" id="sent6" value="Inspiring"><label class="tag-label" for="sent6">✨ Inspiring</label>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label for="time-saved">Approx. Time Saved / Week</label>
+            <select id="time-saved">
+              <option value="" disabled selected>Select…</option>
+              <option>Less than 1 hour</option>
+              <option>1–3 hours</option>
+              <option>3–6 hours</option>
+              <option>6–10 hours</option>
+              <option>10+ hours</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="would-recommend">Would Recommend AI?</label>
+            <select id="would-recommend">
+              <option value="" disabled selected>Select…</option>
+              <option>Absolutely</option>
+              <option>Yes, with caveats</option>
+              <option>Neutral</option>
+              <option>Not yet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: PROMPT IDEAS -->
+    <div class="panel" id="panel-3">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">💡</div>
+          <div>
+            <h2>Share a Great Prompt</h2>
+            <p>Share your best prompt ideas and inspire others to get more from AI tools.</p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Prompt Category <span class="req">*</span></label>
+          <div class="category-grid">
+            <input type="radio" name="pcat" class="cat-radio" id="pc1" value="Writing"><label class="cat-card" for="pc1"><div class="icon">✍️</div><div class="name">Writing</div></label>
+            <input type="radio" name="pcat" class="cat-radio" id="pc2" value="Coding"><label class="cat-card" for="pc2"><div class="icon">💻</div><div class="name">Coding</div></label>
+            <input type="radio" name="pcat" class="cat-radio" id="pc3" value="Analysis"><label class="cat-card" for="pc3"><div class="icon">🔍</div><div class="name">Analysis</div></label>
+            <input type="radio" name="pcat" class="cat-radio" id="pc4" value="Creative"><label class="cat-card" for="pc4"><div class="icon">🎨</div><div class="name">Creative</div></label>
+            <input type="radio" name="pcat" class="cat-radio" id="pc5" value="Learning"><label class="cat-card" for="pc5"><div class="icon">📚</div><div class="name">Learning</div></label>
+            <input type="radio" name="pcat" class="cat-radio" id="pc6" value="Business"><label class="cat-card" for="pc6"><div class="icon">📈</div><div class="name">Business</div></label>
+          </div>
+          <div class="error-msg" id="err-pcat">Please select a category.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="prompt-title">Prompt Title <span class="req">*</span></label>
+          <input type="text" id="prompt-title" placeholder="Give your prompt a memorable name…"/>
+          <div class="error-msg" id="err-ptitle">Please add a title.</div>
+        </div>
+
+        <div class="field-group">
+          <label for="prompt-text">The Prompt <span class="req">*</span></label>
+          <textarea id="prompt-text" maxlength="1000" style="min-height:160px; font-family: 'DM Sans', monospace; font-size: 0.88rem;" placeholder="Paste or write your prompt here. Be as specific as possible so others can use it directly…"></textarea>
+          <div class="field-meta"><span class="char-count" id="prompt-count">0 / 1000</span></div>
+          <div class="error-msg" id="err-ptext">Please enter your prompt (at least 20 characters).</div>
+        </div>
+
+        <div class="field-group">
+          <label for="prompt-why">Why Does This Prompt Work Well?</label>
+          <textarea id="prompt-why" maxlength="400" placeholder="Explain the thinking behind it — what makes it effective?"></textarea>
+          <div class="field-meta"><span class="char-count" id="why-count">0 / 400</span></div>
+        </div>
+
+        <div class="field-group">
+          <label for="prompt-result">What Result Did You Get?</label>
+          <input type="text" id="prompt-result" placeholder="e.g. Saved 2 hours, generated 10 ideas in 30 seconds…"/>
+        </div>
+
+        <div class="field-group">
+          <label>Difficulty Level</label>
+          <div class="tag-group">
+            <input type="radio" class="tag-opt" name="diff" id="d1" value="Beginner"><label class="tag-label" for="d1">🟢 Beginner</label>
+            <input type="radio" class="tag-opt" name="diff" id="d2" value="Intermediate"><label class="tag-label" for="d2">🟡 Intermediate</label>
+            <input type="radio" class="tag-opt" name="diff" id="d3" value="Advanced"><label class="tag-label" for="d3">🔴 Advanced</label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Review →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: REVIEW -->
+    <div class="panel" id="panel-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">📋</div>
+          <div>
+            <h2>Review Your Submission</h2>
+            <p>Take a moment to check everything looks right before submitting.</p>
+          </div>
+        </div>
+
+        <div id="review-content"></div>
+
+        <hr class="section-divider"/>
+
+        <div class="field-group">
+          <label>
+            <input type="checkbox" id="consent" style="width:auto; margin-right:8px;"/>
+            I consent to my responses being used anonymously for research and community insights.
+          </label>
+          <div class="error-msg" id="err-consent">Please accept the consent to continue.</div>
+        </div>
+
+        <div class="btn-row" style="justify-content: center; flex-direction: column; align-items: center; gap: 16px;">
+          <button class="btn btn-primary btn-large" onclick="submitForm()">Submit Feedback ✦</button>
+          <button class="btn btn-ghost" onclick="prevStep(4)">← Go Back &amp; Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="panel" id="panel-5">
+      <div class="card">
+        <div class="success-panel">
+          <div class="success-icon">✓</div>
+          <h2>Thank You!</h2>
+          <p>Your AI impact story and prompt idea have been submitted. You're helping build a smarter, more informed AI community.</p>
+          <div class="summary-chips" id="success-chips"></div>
+          <button class="restart-btn" onclick="resetForm()">Submit Another Response</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  function updateProgress() {
+    const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    document.querySelectorAll('.bc-step').forEach(step => {
+      const s = parseInt(step.dataset.step);
+      step.classList.remove('active', 'completed');
+      if (s === currentStep) step.classList.add('active');
+      else if (s < currentStep) step.classList.add('completed');
+
+      // update number to checkmark if completed
+      const num = step.querySelector('.bc-num');
+      if (s < currentStep) num.textContent = '✓';
+      else num.textContent = s;
+    });
+  }
+
+  function showPanel(step) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + step).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToStep(step) {
+    if (step < currentStep) {
+      currentStep = step;
+      updateProgress();
+      showPanel(step);
+    }
+  }
+
+  function validate(step) {
+    let ok = true;
+    const show = (id, msg) => {
+      const el = document.getElementById(id);
+      if (el) { el.style.display = 'block'; el.textContent = msg; }
+      ok = false;
+    };
+    const hide = id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; };
+
+    if (step === 1) {
+      hide('err-name'); hide('err-email'); hide('err-role'); hide('err-tools');
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const role = document.getElementById('role').value;
+      const tools = document.querySelectorAll('.tool-check:checked');
+
+      if (!name) show('err-name', 'Please enter your name.');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) show('err-email', 'Please enter a valid email address.');
+      if (!role) show('err-role', 'Please select your role.');
+      if (tools.length === 0) show('err-tools', 'Please select at least one tool.');
+    }
+
+    if (step === 2) {
+      hide('err-rating'); hide('err-impact-area'); hide('err-story');
+      const rating = document.querySelector('input[name="rating"]:checked');
+      const area = document.getElementById('impact-area').value;
+      const story = document.getElementById('impact-story').value.trim();
+
+      if (!rating) show('err-rating', 'Please rate your experience.');
+      if (!area) show('err-impact-area', 'Please select an impact area.');
+      if (story.length < 30) show('err-story', 'Please share your story (at least 30 characters).');
+    }
+
+    if (step === 3) {
+      hide('err-pcat'); hide('err-ptitle'); hide('err-ptext');
+      const cat = document.querySelector('input[name="pcat"]:checked');
+      const title = document.getElementById('prompt-title').value.trim();
+      const text = document.getElementById('prompt-text').value.trim();
+
+      if (!cat) show('err-pcat', 'Please select a category.');
+      if (!title) show('err-ptitle', 'Please add a title for your prompt.');
+      if (text.length < 20) show('err-ptext', 'Please enter your prompt (at least 20 characters).');
+    }
+
+    return ok;
+  }
+
+  function nextStep(step) {
+    if (!validate(step)) return;
+    if (step === 3) buildReview();
+    currentStep = step + 1;
+    updateProgress();
+    showPanel(currentStep);
+  }
+
+  function prevStep(step) {
+    currentStep = step - 1;
+    updateProgress();
+    showPanel(currentStep);
+  }
+
+  function buildReview() {
+    const name = document.getElementById('name').value;
+    const role = document.getElementById('role').value;
+    const tools = [...document.querySelectorAll('.tool-check:checked')].map(c => c.value).join(', ');
+    const rating = document.querySelector('input[name="rating"]:checked')?.value + ' ★';
+    const area = document.getElementById('impact-area').value;
+    const story = document.getElementById('impact-story').value.trim().substring(0, 120) + '…';
+    const pcat = document.querySelector('input[name="pcat"]:checked')?.value;
+    const ptitle = document.getElementById('prompt-title').value;
+    const ptext = document.getElementById('prompt-text').value.trim().substring(0, 100) + '…';
+
+    const rows = [
+      ['👤 About You', [['Name', name], ['Role', role], ['Tools Used', tools]]],
+      ['⚡ AI Impact', [['Rating', rating], ['Impact Area', area], ['Story Preview', story]]],
+      ['💡 Prompt', [['Category', pcat], ['Title', ptitle], ['Prompt Preview', ptext]]],
+    ];
+
+    let html = '';
+    rows.forEach(([title, fields]) => {
+      html += `<div style="margin-bottom:24px;">
+        <div style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">${title}</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden;">
+      `;
+      fields.forEach(([k, v], i) => {
+        html += `<div style="display:flex;gap:16px;padding:12px 18px;${i < fields.length-1 ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}">
+          <div style="min-width:130px;font-size:0.8rem;color:var(--gray);">${k}</div>
+          <div style="font-size:0.88rem;color:var(--white);flex:1;">${v || '—'}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    document.getElementById('review-content').innerHTML = html;
+  }
+
+  function submitForm() {
+    const consent = document.getElementById('consent');
+    const errConsent = document.getElementById('err-consent');
+    if (!consent.checked) {
+      errConsent.style.display = 'block';
+      return;
+    }
+    errConsent.style.display = 'none';
+
+    const name = document.getElementById('name').value;
+    const area = document.getElementById('impact-area').value;
+    const pcat = document.querySelector('input[name="pcat"]:checked')?.value;
+    const rating = document.querySelector('input[name="rating"]:checked')?.value;
+
+    const chips = [
+      name.split(' ')[0],
+      area,
+      pcat + ' Prompt',
+      rating + '★ Rating'
+    ].filter(Boolean);
+
+    document.getElementById('success-chips').innerHTML = chips.map(c => `<div class="chip">${c}</div>`).join('');
+
+    currentStep = 5;
+    document.querySelectorAll('.bc-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('progressFill').style.width = '100%';
+    showPanel(5);
+  }
+
+  function resetForm() {
+    document.querySelectorAll('input[type="text"], input[type="email"], textarea').forEach(el => el.value = '');
+    document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+    document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(el => el.checked = false);
+    document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+    currentStep = 1;
+    updateProgress();
+    showPanel(1);
+  }
+
+  // Char counters
+  function attachCounter(textareaId, countId) {
+    const ta = document.getElementById(textareaId);
+    const ct = document.getElementById(countId);
+    if (!ta || !ct) return;
+    ta.addEventListener('input', () => {
+      ct.textContent = ta.value.length + ' / ' + ta.maxLength;
+    });
+  }
+
+  attachCounter('impact-story', 'story-count');
+  attachCounter('prompt-text', 'prompt-count');
+  attachCounter('prompt-why', 'why-count');
+
+  // Init
+  updateProgress();
+</script>
+</body>
+</html>
